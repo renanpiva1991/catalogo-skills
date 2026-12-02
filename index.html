@@ -117,7 +117,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 50px;color:var(--ink3);fo
       <code>.claude/hooks/vigia_skills.py</code> compara as pastas de skills e comandos — do projeto,
       globais e do Claude Desktop — com os nomes catalogados aqui, e cobra o acerto se achar diferença.
       Ele só avisa; quem escreve a entrada é o Claude.
-      <br><br><b>Versão pública:</b> esta é a cópia compartilhável do catálogo. Detalhes internos da empresa — nome de fornecedor, número de negócio, endereço de sistema e os parâmetros das fórmulas — foram omitidos de propósito. &middot; Atualizado em <b>25/11/2026</b>
+      <br><br><b>Versão pública:</b> esta é a cópia compartilhável do catálogo. Detalhes internos da empresa — nome de fornecedor, número de negócio, endereço de sistema e os parâmetros das fórmulas — foram omitidos de propósito. &middot; Atualizado em <b>02/12/2026</b>
       <br>Irmão deste catálogo: <code>Conhecimento/catalogo-de-agentes.html</code> — as skills são as ferramentas, os agentes são quem as usa.
     </footer>
   </main>
@@ -162,6 +162,11 @@ const GRUPOS = [
     quando:"Você mandar instalar skill, pacote, plugin ou comando novo — link do GitHub, pasta, zip, marketplace. Também para atualizar um pacote já instalado, remover uma skill, ou quando o vigia do início de sessão acusar diferença entre o que está instalado e este catálogo.",
     onde:"<code>.claude/skills/instalar-skills/</code> — SKILL.md mais a referência <code>catalogo</code>, que explica a cirurgia neste arquivo. <b>Cópia global</b> em <code>~/.claude/skills/instalar-skills/</code> desde 10/11/2026, com regra em <code>~/.claude/CLAUDE.md</code>: dispara em qualquer pasta e grava sempre no vault. A fonte é a do vault; se ela mudar, recopiar e reaplicar o bloco de adaptação global.",
     alerta:"Duas armadilhas que ela existe para evitar: pacote que manda copiar o <code>CLAUDE.md</code> dele para a raiz (sobrescreveria o da Vidrama) e skill que pressupõe ferramenta inexistente aqui — a adaptação local vai marcada com data, para ser reaplicada quando o upstream atualizar." },
+  { n:"skill-stocktake", inv:"automática", tipo:"auto",
+    para:"Auditoria das skills instaladas (brain e globais): inventário com <b>uso real em 7 e 30 dias</b> (medido nas conversas) e <b>custo de contexto</b> de cada description, avaliação em lotes por subagente com veredito (manter, melhorar, atualizar, aposentar, fundir) e proposta de limpeza. Modo rápido reavalia só o que mudou desde a última rodada.",
+    quando:"&ldquo;faz uma faxina nas skills&rdquo;, &ldquo;quais skills eu não uso?&rdquo;, &ldquo;tem skill sobrando ou repetida?&rdquo;, ou quando o catálogo crescer demais.",
+    onde:"<code>.claude/skills/skill-stocktake/</code> — SKILL.md e <code>scripts/stocktake.py</code>; o original do <code>affaan-m/ECC</code> (commit <code>4adeee6</code>) em <code>upstream/</code>. Cache local em <code>.claude/state/skill-stocktake/</code>.",
+    alerta:"<b>Só propõe, nunca apaga</b>: aposentar e fundir esperam seu OK item a item e saem pelo ciclo da <code>instalar-skills</code>. Adaptada em 02/12/2026: os scripts em bash e jq viraram Python (não há jq aqui) e as <code>vidrama-*</code> nunca são aposentadas sem pedido. Uso zero é indício, não prova: o uso da Paolla e a leitura direta do SKILL.md não entram na conta." },
   { n:"find-skills", inv:"automática", tipo:"auto",
     para:"Procura skill pronta para uma capacidade que falta, no índice público do <b>skills.sh</b>, pela ferramenta <code>npx skills find</code>, e filtra antes de recomendar: prefere mais de mil instalações e fonte oficial (Anthropic, Microsoft, Vercel), desconfia de repositório pequeno. Da Vercel Labs, instalada em 10/11/2026 a seu pedido.",
     quando:"&ldquo;tem skill para isso?&rdquo;, &ldquo;acha uma skill de X&rdquo;, ou quando um pedido cai num ofício que nenhuma skill daqui cobre. Antes de procurar fora, ela olha este catálogo.",
@@ -223,6 +228,11 @@ const GRUPOS = [
   id:"metodo", t:"Método de trabalho (Superpowers)",
   note:"Pacote <code>obra/superpowers</code> <b>v7.0.0</b> (commit <code>bb92a77</code>, 09/10/2026), atualizado em 12/10/2026 — as 14 pastas trocadas pelas do upstream e a <code>diagnosing-superpowers</code> nova. Instalado como <b>cópia em <code>.claude/skills/</code></b>, não como plugin: versiona no Git, viaja para o outro computador e não injeta hook de início de sessão. Disciplina de processo — não sabem nada de vidro, sabem como não fazer besteira.",
   skills:[
+  { n:"revisao-cruzada", inv:"Rukia - Paolla · Paolla - Rukia", tipo:"cmd",
+    para:"Uma agente revisa o trabalho da outra. O primeiro nome é a autora, o segundo a revisora: dito à autora, ela monta o pedido em <code>Revisoes/</code> (o que fez, onde está, decisões, o que revisar, como testar sem risco); dito à revisora, ela responde no mesmo arquivo com veredito e achados provados (erro, risco, sugestão, confirmado).",
+    quando:"&ldquo;Rukia - Paolla&rdquo; quando a Paolla deve revisar o que a Rukia fez; &ldquo;Paolla - Rukia&rdquo; no inverso. O Renan diz a mesma frase nas duas sessões.",
+    onde:"<code>.claude/skills/revisao-cruzada/</code> (a Paolla lê por <code>.agents/skills</code>), script <code>Ferramentas/revisao_cruzada.py</code> (<code>pedir</code>, <code>pendentes</code>, <code>concluir</code>) e a pasta <code>Revisoes/</code>. Criada em 27/11/2026.",
+    alerta:"A revisora não altera arquivo da autora sem OK do Renan, e nada com efeito para fora entra no teste. Número divergente: as duas versões lado a lado, o Renan decide." },
   { n:"karpathy-guidelines", inv:"automática", tipo:"auto",
     para:"Quatro regras de comportamento contra os erros típicos de IA escrevendo código: <b>pensar antes</b> (explicitar suposição, perguntar na dúvida), <b>simplicidade</b>, <b>mudança cirúrgica</b> (não mexer no que não foi pedido) e <b>critério de sucesso verificável</b> antes de começar.",
     quando:"<b>Toda troca</b>: no vault desde 05/11/2026, em qualquer pasta desde 10/11/2026 (regra no <code>CLAUDE.md</code>): código, análise, planilha, nota e regra.",
@@ -342,7 +352,21 @@ const GRUPOS = [
     para:"Banner e arte em formato fixo: capa de rede social, anúncio, cabeçalho de site, peça impressa. Monta 2 ou 3 direções de arte em HTML e CSS, nas medidas exatas de cada plataforma e com área segura.",
     quando:"&ldquo;faz a arte da campanha&rdquo;, &ldquo;preciso de um banner para o WhatsApp dos consultores&rdquo;, capa de grupo, anúncio de promoção.",
     onde:"<code>.claude/skills/banner-design/</code> — SKILL.md e a referência de tamanhos e estilos. Do mesmo pacote <code>ui-ux-pro-max-skill</code>, instalada em 19/10/2026.",
-    alerta:"Usa a marca de <code>Projetos/Logomarcas e padrões/</code> e não inventa paleta. Na arte de campanha da Nami, preço DE e PARA e % OFF, <b>nunca custo ou margem</b>. Arte para cliente é rascunho até você aprovar. <b>Aprovada em 19/10/2026 para gerar as artes novas da Nami</b>, com revisão pela <code>impeccable</code>." }]
+    alerta:"Usa a marca de <code>Projetos/Logomarcas e padrões/</code> e não inventa paleta. Na arte de campanha da Nami, preço DE e PARA e % OFF, <b>nunca custo ou margem</b>. Arte para cliente é rascunho até você aprovar. <b>Aprovada em 19/10/2026 para gerar as artes novas da Nami</b>, com revisão pela <code>impeccable</code>." },
+  { n:"animator-traditional", inv:"automática", tipo:"auto",
+    para:"Os <b>12 princípios clássicos de animação</b> (Disney) no contexto original, quadro a quadro: comprimir e esticar, antecipação, encenação, arcos, ação secundária, tempo, exagero, apelo, e o fluxo de trabalho tradicional (rascunhos, poses-chave, intermediários).",
+    quando:"Ao animar personagem ou cena com cara de desenho, como a arte animada do sorteio: &ldquo;faz a manga cair com mais peso&rdquo;, &ldquo;a Vidraminha precisa parecer viva&rdquo;.",
+    onde:"<code>.claude/skills/animator-traditional/</code> (só o SKILL.md). De <code>dylantarre/animation-principles</code> (MIT, commit <code>8359713</code>, 30/12/2025), instalada em 27/11/2026 com bloco de adaptação Vidrama.",
+    alerta:"Escolhida em 27/11/2026 ao procurar skill de <b>anime</b>: as de anime que existem dependem de IA paga ou programa externo (manga-style-video na Seedance, anime-production com Remotion e VOICEVOX) e ficaram de fora. Esta é só critério; quem desenha é o canvas do molde." },
+  { n:"exaggeration-mastery", inv:"automática", tipo:"auto",
+    para:"Quanto <b>exagerar</b> o movimento para o momento marcar: faixas de 1,1x (sóbrio) a 2x ou mais (desenho), o que exagerar e o que não, e o método de empurrar até passar do ponto e voltar 20%.",
+    quando:"Calibrar impacto e comemoração: quebra do vidro, estouro do nome, confete; ou conter o exagero num painel interno.",
+    onde:"<code>.claude/skills/exaggeration-mastery/</code> (só o SKILL.md). De <code>dylantarre/animation-principles</code> (MIT, commit <code>8359713</code>, 30/12/2025), instalada em 27/11/2026 com bloco de adaptação Vidrama." },
+  { n:"dramatic-2000ms-plus", inv:"automática", tipo:"auto",
+    para:"Sequências longas, acima de 2 segundos, em que a animação <b>é</b> o produto: abertura, revelação, comemoração. Ritmo em atos, curvas de aceleração por fase, roteiro antes de construir.",
+    quando:"Vinheta de sorteio, revelação de campanha, abertura de apresentação para a equipe.",
+    onde:"<code>.claude/skills/dramatic-2000ms-plus/</code> (só o SKILL.md). De <code>dylantarre/animation-principles</code> (MIT, commit <code>8359713</code>, 30/12/2025), instalada em 27/11/2026 com bloco de adaptação Vidrama.",
+    alerta:"Os exemplos são em CSS e pedem &ldquo;uma vez por usuário&rdquo; e botão de pular: em peça ao vivo isso não vale, e aqui a animação é canvas (ver o bloco de adaptação)." }]
 },
 {
   id:"caveman", t:"Modo caveman — economia de token",
@@ -531,7 +555,12 @@ const GRUPOS = [
     para:"Ataca o ponto cego do código escrito por IA — <b>o mesmo modelo escreve e revisa</b>. Teste de API em modo sandbox, sem depender do banco, e checagem automática de bug.",
     quando:"Depois de uma leva grande de código gerado; “por que só quebra em produção?”.",
     onde:"<code>.claude/skills/ai-regression-testing/</code>.",
-    alerta:"Os exemplos do upstream são Supabase e Vitest — <b>não é a nossa stack</b>, que só se decide na sprint 0. Ler os padrões, ignorar as ferramentas. O alvo real é o <b>motor determinístico</b>: cada regra (meta, piso, lote, agrupamento) precisa de teste de regressão próprio, senão mudar uma regra quebra calada uma rodada passada que era reproduzível." }]
+    alerta:"Os exemplos do upstream são Supabase e Vitest — <b>não é a nossa stack</b>, que só se decide na sprint 0. Ler os padrões, ignorar as ferramentas. O alvo real é o <b>motor determinístico</b>: cada regra (meta, piso, lote, agrupamento) precisa de teste de regressão próprio, senão mudar uma regra quebra calada uma rodada passada que era reproduzível." },
+  { n:"inventory-demand-planning", inv:"automática", tipo:"auto",
+    para:"Manual de <b>método</b> de planejamento de demanda: escolha da previsão por padrão de demanda, <b>demanda intermitente</b> (Croston), classificação ABC/XYZ, estoque de segurança, ponto de pedido, efeito de promoção e indicadores de erro (WMAPE, viés).",
+    quando:"Desenhar ou criticar o painel de reposição, discutir se uma regra de estoque nossa deveria mudar, ou explicar um conceito (&ldquo;o que é Croston?&rdquo;, &ldquo;nossa meta de 30 dias erra para cima?&rdquo;).",
+    onde:"<code>.claude/skills/inventory-demand-planning/</code> — do <code>affaan-m/ECC</code>, commit <code>4adeee6</code> (19/11/2026, Apache-2.0), instalada em 02/12/2026, com adaptação Vidrama no fim e a description reescrita em português.",
+    alerta:"<b>Referência, não regra.</b> Foi escrita para varejo americano com dezenas de lojas; <b>não calcula</b> compra, transferência nem meta. Número de estoque sai só da <code>vidrama-saldos</code>, que prevalece em qualquer conflito. A adaptação lista onde o texto genérico bate de frente com a nossa regra (janela de 30 dias, pico em Outros, matriz como pulmão, YoY). Se o upstream atualizar, reaplicar o bloco e a description." }]
 },
 {
   id:"notion", t:"Notion (plugin oficial da Notion)",
